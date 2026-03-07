@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { YearWiseScheduleRow } from '../../types/schedule';
+import type { YearWiseScheduleRow } from '../types/schedule';
 
 /**
  * Parse a CSV file with schedule columns into YearWiseScheduleRow[].

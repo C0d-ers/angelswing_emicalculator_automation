@@ -7,7 +7,7 @@ import {
   SCHEDULE_CSV_FIXTURE,
   formatCurrencyForAssertion,
   formatPercentForAssertion,
-} from './helpers/csv-schedule';
+} from '../helpers/csv-schedule';
 
 const PRINCIPAL = 23_00_000;
 const RATE_PERCENT = 12;

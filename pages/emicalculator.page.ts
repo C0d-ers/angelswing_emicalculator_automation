@@ -1,8 +1,6 @@
 import { Page } from '@playwright/test';
-import { dragSliderHandle, setSliderByClick } from '../tests/helpers/slider';
+import { dragSliderHandle, setSliderByClick } from '../helpers/slider';
 import type { YearWiseScheduleRow } from '../types/schedule';
-
-const EMI_CALCULATOR_URL = 'https://emicalculator.net/';
 
 // Slider ranges on emicalculator.net (for setting value by clicking track)
 const LOAN_AMOUNT_MIN = 0;
@@ -67,7 +65,7 @@ export class EMICalculatorPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto(EMI_CALCULATOR_URL, { waitUntil: 'domcontentloaded' });
+    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
   }
 
   async waitForReady(): Promise<void> {

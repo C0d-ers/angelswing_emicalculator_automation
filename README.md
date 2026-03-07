@@ -51,36 +51,42 @@ Tests are in **`tests/emicalculator.spec.ts`** and use a **Page Object** in `pag
 
 ### 2. Schedule table vs CSV
 
-- **What it does:** Uses the same inputs (₹23L, 12%, 10 years), switches the schedule to **Calendar year**, and loads expected data from **`tests/fixtures/schedule-expected.csv`**.
+- **What it does:** Uses the same inputs (₹23L, 12%, 10 years), switches the schedule to **Calendar year**, and loads expected data from **`fixtures/schedule-expected.csv`**.
 - **What it checks:** For each year row (e.g. 2026, 2027, …), the table row contains the expected **Principal**, **Interest**, **Total Payment**, **Balance**, and **Loan Paid %** from the CSV. Rows are found by the year cell id (e.g. `#year2026`).
+
+---
+
+## Configuration
+
+- **Base URL:** The app URL is set in **`playwright.config.ts`** as `baseURL` (default: `https://emicalculator.net/`). The page object navigates with `page.goto('/')`, which uses this base URL. To run against a different environment, set the `BASE_URL` env var (e.g. `BASE_URL=https://staging.example.com npm test`).
+- **Test timeout:** 2 minutes per test (in `playwright.config.ts`).
 
 ---
 
 ## Project Layout
 
 ```
+├── playwright.config.ts       # Test config; baseURL and timeout live here
+├── package.json
 ├── tests/
-│   ├── emicalculator.spec.ts   # Main test file
-│   ├── helpers/
-│   │   ├── csv-schedule.ts     # Parse CSV + format values for assertions
-│   │   └── slider.ts           # Slider interaction helpers
-│   └── fixtures/
-│       └── schedule-expected.csv   # Expected schedule (year-wise)
+│   └── emicalculator.spec.ts  # Main test file
+├── fixtures/
+│   ├── schedule-expected.csv  # Expected schedule (year-wise)
+│   └── README.md
+├── helpers/
+│   ├── csv-schedule.ts        # Parse CSV + format values for assertions
+│   └── slider.ts              # Slider interaction helpers
 ├── pages/
-│   └── emicalculator.page.ts   # Page Object for EMI calculator
+│   └── emicalculator.page.ts  # Page Object; goto('/') uses baseURL
 ├── utils/
-│   ├── emi-formula.ts          # EMI and total amount calculations
-│   └── emi-schedule.ts         # Year-wise schedule calculation (if needed)
+│   ├── emi-formula.ts         # EMI and total amount calculations
+│   └── emi-schedule.ts        # Year-wise schedule calculation (if needed)
 ├── types/
-│   └── schedule.ts             # Types for schedule rows
-├── playwright.config.ts
-└── package.json
+│   └── schedule.ts            # Types for schedule rows
 ```
 
 ---
 
 ## Notes
 
-- Tests run against the **live site** https://emicalculator.net/ (no local server).
-- Default test timeout is **2 minutes** to allow for slow loads.
-- To change the scenario (principal, rate, tenure), update the constants in `emicalculator.spec.ts` and the CSV in `tests/fixtures/schedule-expected.csv` so they stay in sync (see `tests/fixtures/README.md`).
+- To change the test scenario (principal, rate, tenure), update the constants in `emicalculator.spec.ts` and the CSV in `fixtures/schedule-expected.csv` so they stay in sync (see `fixtures/README.md`).
