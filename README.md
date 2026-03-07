@@ -60,6 +60,33 @@ Tests live in **`tests/emicalculator.spec.ts`** and use the **Page Object** in `
 
 ---
 
+## Architecture
+
+- **Page Object Model (POM):** UI interaction is encapsulated in **`pages/emicalculator.page.ts`**. Specs call methods like `setLoanAmountBySliderTo()`, `getDisplayedEMI()`, `downloadScheduleExcel()` instead of using locators directly. This keeps tests readable and isolates changes to the page.
+- **Layered structure:** Specs (`tests/`) drive the flow; the **page object** performs actions and exposes data; **helpers** provide parsing (CSV, Excel), formatting, slider interaction, and reusable assertions; **utils** hold the EMI formula; **config** holds test data and tolerances; **fixtures** hold expected CSV data.
+- **Single spec file:** All tests live in **`tests/emicalculator.spec.ts`** with a shared `beforeEach` (goto, waitForReady). Test data is centralized in **`config/test-data.ts`** so changing scenarios does not scatter edits across specs.
+- **Data-driven checks:** Schedule and Excel checks compare against CSV fixtures rather than hardcoding values in the spec, making it easy to update expected data or add scenarios by editing fixtures and config.
+
+---
+
+## Regression Strategy
+
+- **Scope:** The suite acts as a **regression pack** for the EMI calculator: sliders, displayed EMI/totals, schedule table, and Excel download. Any change to calculations, table rendering, or export should be validated by these tests.
+- **When we run:** On every **push** and **pull request** to the default branch via GitHub Actions, so regressions are caught before merge. Locally, run **`npm test`** (or `npm run test:headed` / `test:ui`) after code or fixture changes.
+- **What we protect:** (1) **Formula correctness** – EMI and totals are rechecked with our own formula. (2) **Schedule table** – year-wise principal, interest, total payment, balance, and loan paid % match the CSV. (3) **Excel export** – downloaded file matches fixture (formula, loan details, full amortization table). (4) **Slider behaviour** – values are set only via sliders and read back from the page.
+- **Failure handling:** In CI, a failed run uploads the **playwright-report** artifact so you can open the HTML report and see traces/screenshots without re-running locally.
+
+---
+
+## Execution Steps
+
+1. **Install dependencies:** `npm install`
+2. **Install browsers (first time only):** `npx playwright install` (or in CI: `npx playwright install --with-deps chromium`)
+3. **Run the suite:** `npm test` (headless). For a visible browser: `npm run test:headed`. For UI/debug: `npm run test:ui` or `npm run test:debug`.
+4. **View report after a run:** `npm run test:report` opens the last HTML report. In CI, download the **playwright-report** artifact from the Actions run when a test fails.
+
+---
+
 ## CI/CD (GitHub Actions)
 
 The workflow in **`.github/workflows/playwright.yml`** runs the Playwright test suite on every **push** and **pull request** to `main`. It installs dependencies, installs Chromium, runs `npm test`, and on failure uploads the **playwright-report** artifact (retained 7 days) so you can download and open the HTML report from the Actions tab.

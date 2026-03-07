@@ -54,8 +54,13 @@ export function verifyAgainstCSVFixture(
   ).toBeLessThanOrEqual(AMOUNT_TOLERANCE);
 }
 
+function rowContext(i: number, e: LoanAmortizationFixture['tableRows'][0]): string {
+  return `Row ${i + 1} (Month #${e.monthNo}, ${e.monthYear})`;
+}
+
 /**
  * Asserts each amortization table row matches expected (month, amounts, balance, loan paid %).
+ * On failure, the error message includes the row index, month number, and month/year for easier debugging.
  */
 export function verifyAmortizationRows(
   actual: LoanAmortizationFixture,
@@ -65,12 +70,40 @@ export function verifyAmortizationRows(
   for (let i = 0; i < expected.tableRows.length; i++) {
     const e = expected.tableRows[i];
     const a = actual.tableRows[i];
+    const ctx = rowContext(i, e);
+
     expect(a.monthNo).toBe(e.monthNo);
     expect(a.monthYear).toBe(e.monthYear);
-    expect(Math.abs(a.principal - e.principal)).toBeLessThanOrEqual(AMOUNT_TOLERANCE);
-    expect(Math.abs(a.interest - e.interest)).toBeLessThanOrEqual(AMOUNT_TOLERANCE);
-    expect(Math.abs(a.totalPayment - e.totalPayment)).toBeLessThanOrEqual(AMOUNT_TOLERANCE);
-    expect(Math.abs(a.balance - e.balance)).toBeLessThanOrEqual(AMOUNT_TOLERANCE);
-    expect(Math.abs(a.loanPaidPercent - e.loanPaidPercent)).toBeLessThanOrEqual(PERCENT_TOLERANCE);
+
+    const principalDiff = Math.abs(a.principal - e.principal);
+    if (principalDiff > AMOUNT_TOLERANCE) {
+      throw new Error(
+        `${ctx}: principal difference ${principalDiff} (actual: ${a.principal}, expected: ${e.principal}) exceeds tolerance ${AMOUNT_TOLERANCE}`
+      );
+    }
+    const interestDiff = Math.abs(a.interest - e.interest);
+    if (interestDiff > AMOUNT_TOLERANCE) {
+      throw new Error(
+        `${ctx}: interest difference ${interestDiff} (actual: ${a.interest}, expected: ${e.interest}) exceeds tolerance ${AMOUNT_TOLERANCE}`
+      );
+    }
+    const totalPaymentDiff = Math.abs(a.totalPayment - e.totalPayment);
+    if (totalPaymentDiff > AMOUNT_TOLERANCE) {
+      throw new Error(
+        `${ctx}: totalPayment difference ${totalPaymentDiff} (actual: ${a.totalPayment}, expected: ${e.totalPayment}) exceeds tolerance ${AMOUNT_TOLERANCE}`
+      );
+    }
+    const balanceDiff = Math.abs(a.balance - e.balance);
+    if (balanceDiff > AMOUNT_TOLERANCE) {
+      throw new Error(
+        `${ctx}: balance difference ${balanceDiff} (actual: ${a.balance}, expected: ${e.balance}) exceeds tolerance ${AMOUNT_TOLERANCE}`
+      );
+    }
+    const percentDiff = Math.abs(a.loanPaidPercent - e.loanPaidPercent);
+    if (percentDiff > PERCENT_TOLERANCE) {
+      throw new Error(
+        `${ctx}: loanPaidPercent difference ${percentDiff} (actual: ${a.loanPaidPercent}, expected: ${e.loanPaidPercent}) exceeds tolerance ${PERCENT_TOLERANCE}`
+      );
+    }
   }
 }
