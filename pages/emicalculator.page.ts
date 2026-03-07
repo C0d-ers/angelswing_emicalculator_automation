@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Page } from '@playwright/test';
 import { dragSliderHandle, setSliderByClick } from '../helpers/slider';
 import type { YearWiseScheduleRow } from '../types/schedule';
@@ -62,6 +64,25 @@ export class EMICalculatorPage {
 
   getScheduleRowByYearId(yearId: string) {
     return this.page.locator(`tr:has(td#year${yearId})`);
+  }
+
+  private get downloadExcelButton() {
+    return this.page.getByRole('button', { name: /download excel/i });
+  }
+
+  /**
+   * Clicks "Download Excel", waits for the download, and saves the file as loan_amortization_schedule.xlsx.
+   * @returns Path to the saved file.
+   */
+  async downloadScheduleExcel(): Promise<string> {
+    await this.downloadExcelButton.scrollIntoViewIfNeeded();
+    const savePath = join(tmpdir(), `loan_amortization_schedule_${Date.now()}.xlsx`);
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download', { timeout: 20000 }),
+      this.downloadExcelButton.click(),
+    ]);
+    await download.saveAs(savePath);
+    return savePath;
   }
 
   async goto(): Promise<void> {
