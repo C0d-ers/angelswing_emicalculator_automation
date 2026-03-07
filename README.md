@@ -60,6 +60,12 @@ Tests live in **`tests/emicalculator.spec.ts`** and use the **Page Object** in `
 
 ---
 
+## CI/CD (GitHub Actions)
+
+The workflow in **`.github/workflows/playwright.yml`** runs the Playwright test suite on every **push** and **pull request** to `main`. It installs dependencies, installs Chromium, runs `npm test`, and on failure uploads the **playwright-report** artifact (retained 7 days) so you can download and open the HTML report from the Actions tab.
+
+---
+
 ## Configuration
 
 - **Base URL:** Set in **`playwright.config.ts`** as `baseURL` (default: `https://emicalculator.net/`). Override with the `BASE_URL` env var if needed.
@@ -71,6 +77,9 @@ Tests live in **`tests/emicalculator.spec.ts`** and use the **Page Object** in `
 ## Project Layout
 
 ```
+├── .github/
+│   └── workflows/
+│       └── playwright.yml     # CI: runs tests on push/PR
 ├── playwright.config.ts
 ├── package.json
 ├── config/
