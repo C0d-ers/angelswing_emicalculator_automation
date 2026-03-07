@@ -1,6 +1,6 @@
 # AngelSwing EMI Calculator – Playwright Tests
 
-Automated tests for the [EMI Calculator](https://emicalculator.net/) website. Tests use **sliders only** (no direct input fields), validate results with a **formula**, and check the **payment schedule table** against static CSV data.
+Automated tests for the [EMI Calculator](https://emicalculator.net/) website. Tests use **sliders only** (no direct input fields), validate results with a **formula**, and check the **schedule table** and **downloaded Excel** against CSV fixtures.
 
 ---
 
@@ -14,79 +14,91 @@ Automated tests for the [EMI Calculator](https://emicalculator.net/) website. Te
 ## Quick Start
 
 ```bash
-# Install dependencies
 npm install
-
-# Install Playwright browsers (first time only)
-npx playwright install
-
-# Run all tests
-npm test
+npx playwright install   # First time only: install browsers
+npm test                 # Run all tests headless
 ```
 
 ---
 
-## Running Tests
+## How to Run Tests
 
-| Command | Description |
-|--------|-------------|
-| `npm test` | Run tests headless (default) |
-| `npm run test:headed` | Run with browser visible |
-| `npm run test:ui` | Open Playwright UI mode |
-| `npm run test:debug` | Run in debug mode |
-| `npm run test:report` | Open the last HTML report |
+All commands use the scripts defined in **`package.json`**:
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `test` | `npm test` | Run all tests headless (default). |
+| `test:headed` | `npm run test:headed` | Run tests with the browser window visible. |
+| `test:ui` | `npm run test:ui` | Open Playwright UI mode to run and debug tests. |
+| `test:debug` | `npm run test:debug` | Run tests in debug mode (step through, inspect). |
+| `test:report` | `npm run test:report` | Open the last HTML test report (after a run). |
+
+**Examples:**
+
+```bash
+npm test
+npm run test:headed
+npm run test:ui
+npm run test:debug
+npm run test:report
+```
 
 ---
 
-## Test Purpose
+## What the Tests Do
 
-Tests are in **`tests/emicalculator.spec.ts`** and use a **Page Object** in `pages/emicalculator.page.ts`.
+Tests live in **`tests/emicalculator.spec.ts`** and use the **Page Object** in `pages/emicalculator.page.ts`. Test data (principal, rate, tenure) is in **`config/test-data.ts`**.
 
-### 1. Sliders + EMI formula
+1. **Set values using sliders only and verify EMI with formula**  
+   Sets Home Loan Amount, Interest Rate, and Loan Tenure via sliders, reads values back from the page, and checks that displayed EMI, Total Interest, and Total Payment match our formula.
 
-- **What it does:** Sets **Home Loan Amount**, **Interest Rate**, and **Loan Tenure** using **sliders only**, then reads the values back from the page.
-- **What it checks:**
-  - Page values match the values we set (principal, rate, tenure).
-  - Displayed **EMI**, **Total Interest**, and **Total Amount** match our own **EMI formula** (so the site’s math is correct).
+2. **Validate schedule table against static CSV data**  
+   Uses the same scenario as the first test, switches to Calendar year, and compares each year row in the schedule table to **`fixtures/schedule-expected.csv`** (principal, interest, total payment, balance, loan paid %).
 
-### 2. Schedule table vs CSV
-
-- **What it does:** Uses the same inputs (₹23L, 12%, 10 years), switches the schedule to **Calendar year**, and loads expected data from **`fixtures/schedule-expected.csv`**.
-- **What it checks:** For each year row (e.g. 2026, 2027, …), the table row contains the expected **Principal**, **Interest**, **Total Payment**, **Balance**, and **Loan Paid %** from the CSV. Rows are found by the year cell id (e.g. `#year2026`).
+3. **Download Excel schedule and verify content**  
+   Uses a separate scenario (see `config/test-data.ts` → `DOWNLOAD_EXCEL_TEST`), downloads the Excel file, then verifies: formula (EMI/totals), loan details and payment summary, and the full amortization table against **`fixtures/loan_amortization_schedule.csv`**.
 
 ---
 
 ## Configuration
 
-- **Base URL:** The app URL is set in **`playwright.config.ts`** as `baseURL` (default: `https://emicalculator.net/`). The page object navigates with `page.goto('/')`, which uses this base URL. To run against a different environment, set the `BASE_URL` env var (e.g. `BASE_URL=https://staging.example.com npm test`).
+- **Base URL:** Set in **`playwright.config.ts`** as `baseURL` (default: `https://emicalculator.net/`). Override with the `BASE_URL` env var if needed.
 - **Test timeout:** 2 minutes per test (in `playwright.config.ts`).
+- **Test data:** Inputs and tolerances are in **`config/test-data.ts`**. Keep them in sync with the CSV fixtures when you change scenarios (see `fixtures/README.md`).
 
 ---
 
 ## Project Layout
 
 ```
-├── playwright.config.ts       # Test config; baseURL and timeout live here
+├── playwright.config.ts
 ├── package.json
+├── config/
+│   └── test-data.ts           # Test inputs and tolerances
 ├── tests/
-│   └── emicalculator.spec.ts  # Main test file
+│   └── emicalculator.spec.ts
 ├── fixtures/
-│   ├── schedule-expected.csv  # Expected schedule (year-wise)
+│   ├── schedule-expected.csv  # Year-wise schedule (test 2)
+│   ├── loan_amortization_schedule.csv  # Full amortization (test 3)
 │   └── README.md
 ├── helpers/
-│   ├── csv-schedule.ts        # Parse CSV + format values for assertions
-│   └── slider.ts              # Slider interaction helpers
+│   ├── csv-schedule.ts        # Parse schedule CSV + formatters
+│   ├── loan-amortization-csv.ts
+│   ├── excel-schedule.ts
+│   ├── emi-assertions.ts
+│   ├── slider.ts
+│   └── README.md
 ├── pages/
-│   └── emicalculator.page.ts  # Page Object; goto('/') uses baseURL
+│   └── emicalculator.page.ts
 ├── utils/
-│   ├── emi-formula.ts         # EMI and total amount calculations
-│   └── emi-schedule.ts        # Year-wise schedule calculation (if needed)
-├── types/
-│   └── schedule.ts            # Types for schedule rows
+│   └── emi-formula.ts
+└── types/
+    └── schedule.ts
 ```
 
 ---
 
 ## Notes
 
-- To change the test scenario (principal, rate, tenure), update the constants in `emicalculator.spec.ts` and the CSV in `fixtures/schedule-expected.csv` so they stay in sync (see `fixtures/README.md`).
+- To change a test scenario, update **`config/test-data.ts`** and the corresponding CSV in **`fixtures/`** so they stay in sync.
+- See **`helpers/README.md`** for a short summary of what each helper file does.

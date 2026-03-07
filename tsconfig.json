@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["playwright.config.ts", "tests/**/*.ts", "pages/**/*.ts", "utils/**/*.ts", "helpers/**/*.ts", "types/**/*.ts"]
+  "include": ["playwright.config.ts", "config/**/*.ts", "tests/**/*.ts", "pages/**/*.ts", "utils/**/*.ts", "helpers/**/*.ts", "types/**/*.ts"]
 }

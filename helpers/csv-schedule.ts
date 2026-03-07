@@ -48,10 +48,10 @@ function parseCSVLine(line: string): string[] {
   return result;
 }
 
-/** Path to the default schedule fixture (for Principal=23L, 12%, 10 years). */
+/** Path to the default schedule fixture */
 export const SCHEDULE_CSV_FIXTURE = join(__dirname, '../fixtures/schedule-expected.csv');
 
-/** Format number as Indian currency for table assertion (e.g. 126799 -> "₹ 1,26,799"). */
+/** Format number for table assertion */
 export function formatCurrencyForAssertion(n: number): string {
   const s = Math.round(n).toString();
   if (s.length <= 3) return `₹ ${s}`;
@@ -61,7 +61,7 @@ export function formatCurrencyForAssertion(n: number): string {
   return `₹ ${withComma},${lastThree}`;
 }
 
-/** Format percentage for table assertion to match site display (e.g. 17.5 -> "17.50%"). */
+/** Format percentage for table assertion */
 export function formatPercentForAssertion(n: number): string {
   return `${Number(n).toFixed(2)}%`;
 }

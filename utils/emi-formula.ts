@@ -31,12 +31,12 @@ export function calculateEMIExact(
   return (principal * r * factor) / (factor - 1);
 }
 
-/** Total amount payable = EMI * n. Use exact EMI to match website totals. */
+// Total amount payable = EMI * n. Use exact EMI to match website totals
 export function calculateTotalAmount(emi: number, tenureMonths: number): number {
   return Math.round(emi * tenureMonths);
 }
 
-/** Total interest = Total amount - Principal. */
+// Total interest = Total amount - Principal
 export function calculateTotalInterest(totalAmount: number, principal: number): number {
   return totalAmount - principal;
 }
